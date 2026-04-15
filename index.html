@@ -1,61 +1,139 @@
-**Patient-Agent Consent Broker (Track A)**  
-**Production Specification v6.0**  
-**Legal Status**: Patient Representative (45 CFR 164.524) — Not a Business Associate  
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient-Agent Consent Broker (Track A)</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Highlight.js for syntax highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+        .mermaid { background: white; padding: 1.5rem; border-radius: 0.5rem; box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1); display: flex; justify-content: center; }
+        pre { border-radius: 0.5rem; font-family: 'Fira Code', monospace; margin-top: 0.5rem; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; margin-bottom: 1rem; }
+        th, td { text-align: left; padding: 0.75rem; border-bottom: 1px solid #e2e8f0; }
+        th { background-color: #f1f5f9; font-weight: 600; color: #334155; }
+        tr:last-child td { border-bottom: none; }
+    </style>
+</head>
+<body class="antialiased pb-20">
 
----
+    <header class="bg-slate-900 text-white py-12 px-6 shadow-md">
+        <div class="max-w-6xl mx-auto">
+            <div class="inline-block bg-blue-600 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide mb-4">Track A</div>
+            <h1 class="text-4xl font-bold mb-2">Patient-Agent Consent Broker</h1>
+            <p class="text-xl text-slate-300 font-medium mb-4">Production Specification v6.0</p>
+            <div class="bg-slate-800 border-l-4 border-blue-500 p-4 rounded text-sm max-w-3xl">
+                <p><strong class="text-blue-400">Legal Status:</strong> Patient Representative (45 CFR 164.524) — Not a Business Associate</p>
+            </div>
+        </div>
+    </header>
 
-### 1. Executive Summary
-This system lets **any consumer** grant or pull their own medical data between any portals using a zero-knowledge consent broker.  
+    <main class="max-w-6xl mx-auto px-6 mt-12 space-y-16">
 
-- **Never touches PHI** — only stores SHA-256 hashes and cryptographic public-key fingerprints.  
-- **Patient is fully in control** — keys are generated in the browser (WebCrypto) and never leave the device.  
-- **Instant, reliable revocation** — 5-minute tokens + mandatory real-time status check before every data transfer.  
-- **Legally structured as Patient-Agent** — broker only validates patient signatures; it never acts “on behalf of” a covered entity.  
-- **Consumer experience** — one-tap web flow, no app download, QR code sharing, biometric confirmation.  
+        <!-- 1. Executive Summary -->
+        <section id="executive-summary">
+            <h2 class="text-2xl font-bold border-b-2 border-slate-200 pb-2 mb-6">1. Executive Summary</h2>
+            <p class="text-lg text-slate-700 mb-6">This system lets <strong>any consumer</strong> (patient) grant or pull their own medical data between any portals using a zero-knowledge consent broker.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-slate-800 mb-2 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        Never touches PHI
+                    </h3>
+                    <p class="text-slate-600 text-sm">Only stores SHA-256 hashes and cryptographic public-key fingerprints.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-slate-800 mb-2 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                        Patient is fully in control
+                    </h3>
+                    <p class="text-slate-600 text-sm">Keys are generated in the browser (WebCrypto) and never leave the device.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-slate-800 mb-2 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        Instant, reliable revocation
+                    </h3>
+                    <p class="text-slate-600 text-sm">5-minute tokens + mandatory real-time status check before every data transfer.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-slate-800 mb-2 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"></path></svg>
+                        Legally structured as Patient-Agent
+                    </h3>
+                    <p class="text-slate-600 text-sm">Broker only validates patient signatures; it never acts “on behalf of” a covered entity. Consumer experience features one-tap web flow, no app download, QR code sharing, biometric confirmation.</p>
+                </div>
+            </div>
+            <div class="mt-6 bg-slate-100 p-4 rounded text-slate-800 font-medium">
+                <strong>Goal achieved:</strong> Consent management as invisible and reliable as HTTPS.
+            </div>
+        </section>
 
-**Goal achieved**: Consent management as invisible and reliable as HTTPS.
-
----
-
-### 2. System Architecture
-```mermaid
+        <!-- 2. System Architecture -->
+        <section id="system-architecture">
+            <h2 class="text-2xl font-bold border-b-2 border-slate-200 pb-2 mb-6">2. System Architecture</h2>
+            <div class="mermaid">
 flowchart TB
-    subgraph "Patient Sphere (Principal)"
-        Browser[Browser/WebCrypto API]
-        Keys[EC P-256 Keypair<br/>Private Key: Non-extractable]
-        UI[Consent UI<br/>One-tap Categories]
+    subgraph PatientSphere ["Patient Sphere (Principal)"]
+        Browser["Browser/WebCrypto API"]
+        Keys["EC P-256 Keypair<br/>Private Key: Non-extractable"]
+        UI["Consent UI<br/>One-tap Categories"]
     end
-   
-    subgraph "Zero-Knowledge Broker (Agent)"
-        API[FastAPI Application<br/>Stateless Containers<br/>v6.0]
-        Redis[(Redis Cluster<br/>TLS 1.3 + ACL<br/>SHA-256 Hashes Only)]
-        Audit[Audit Trail<br/>6-Year Retention]
+    
+    subgraph ZeroKnowledgeBroker ["Zero-Knowledge Broker (Agent)"]
+        API["FastAPI Application<br/>Stateless Containers<br/>v6.0"]
+        Redis[("Redis Cluster<br/>TLS 1.3 + ACL<br/>SHA-256 Hashes Only")]
+        Audit["Audit Trail<br/>6-Year Retention"]
     end
-   
-    subgraph "Covered Entity Sphere"
-        Portal[FHIR R4 Server<br/>Epic/Cerner]
-        mTLS[mTLS Gateway<br/>Client Cert Auth]
+    
+    subgraph CoveredEntitySphere ["Covered Entity Sphere"]
+        Portal["FHIR R4 Server<br/>Epic/Cerner"]
+        mTLS["mTLS Gateway<br/>Client Cert Auth"]
     end
-   
-    Browser -->|1. POST /consent| API
-    API -->|2. Store Hashes| Redis
-    API -->|3. Audit Log| Audit
-    Browser -->|4. GET /challenge| API
-    API -->|5. Return challenge| Browser
-    Browser -->|6. WebCrypto.sign()| Keys
-    Keys -->|signed data| Browser
-    Browser -->|7. POST /token + signature| API
-    API -->|8. Verify + Issue 5-min JWT| Browser
-    Browser -->|9. FHIR Request + Bearer| mTLS
-    mTLS -->|10. GET /status| API
-    API -->|11. Valid/Invalid| mTLS
-    mTLS -->|12. Authorize PHI| Portal
-```
+    
+    Browser -->|"1. POST /consent"| API
+    API -->|"2. Store Hashes"| Redis
+    API -->|"3. Audit Log"| Audit
+    Browser -->|"4. GET /challenge"| API
+    API -->|"5. Return challenge"| Browser
+    Browser -->|"6. WebCrypto.sign"| Keys
+    Keys -->|"signed data"| Browser
+    Browser -->|"7. POST /token + signature"| API
+    API -->|"8. Verify + Issue 5-min JWT"| Browser
+    Browser -->|"9. FHIR Request + Bearer"| mTLS
+    mTLS -->|"10. GET /status"| API
+    API -->|"11. Valid/Invalid"| mTLS
+    mTLS -->|"12. Authorize PHI"| Portal
+            </div>
+        </section>
 
----
-
-### 3. Complete Data Flow (One-Tap Consent → Pull → Revoke)
-```mermaid
+        <!-- 3. Complete Data Flow -->
+        <section id="data-flow">
+            <h2 class="text-2xl font-bold border-b-2 border-slate-200 pb-2 mb-6">3. Complete Data Flow (One-Tap Consent → Pull → Revoke)</h2>
+            <div class="mermaid">
 sequenceDiagram
     actor Patient
     participant Browser as Browser (WebCrypto)
@@ -92,13 +170,63 @@ sequenceDiagram
     Browser->>Broker: DELETE /consent/{id} (signature)
     Broker->>Broker: Verify signature • Mark revoked
     Broker-->>Browser: {status: revoked}
-```
+            </div>
+        </section>
 
----
+        <!-- API Architecture Table -->
+        <section id="api-reference">
+            <h2 class="text-2xl font-bold border-b-2 border-slate-200 pb-2 mb-6">API Endpoint Reference</h2>
+            <div class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
+                <table class="text-sm">
+                    <thead>
+                        <tr>
+                            <th>Method</th>
+                            <th>Endpoint</th>
+                            <th>Actor</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="bg-green-100 text-green-800 px-2 py-1 rounded font-mono text-xs">POST</span></td>
+                            <td class="font-mono text-slate-700">/consent</td>
+                            <td>Patient Browser</td>
+                            <td>Creates a new consent record using Patient's public key & category hashes.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="bg-blue-100 text-blue-800 px-2 py-1 rounded font-mono text-xs">GET</span></td>
+                            <td class="font-mono text-slate-700">/consent/{cid}/challenge</td>
+                            <td>Patient Browser</td>
+                            <td>Retrieves a cryptographic nonce/challenge to prove private key possession.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="bg-green-100 text-green-800 px-2 py-1 rounded font-mono text-xs">POST</span></td>
+                            <td class="font-mono text-slate-700">/consent/{cid}/token</td>
+                            <td>Patient Browser</td>
+                            <td>Submits signed challenge. Returns 5-minute JWT access token if valid.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="bg-blue-100 text-blue-800 px-2 py-1 rounded font-mono text-xs">GET</span></td>
+                            <td class="font-mono text-slate-700">/consent/{cid}/status</td>
+                            <td>Covered Entity (mTLS)</td>
+                            <td>Real-time verification of token validity (checks revocation status).</td>
+                        </tr>
+                        <tr>
+                            <td><span class="bg-red-100 text-red-800 px-2 py-1 rounded font-mono text-xs">DELETE</span></td>
+                            <td class="font-mono text-slate-700">/consent/{cid}</td>
+                            <td>Patient Browser</td>
+                            <td>Instantly revokes consent cryptographically (requires valid signature).</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
-### 4. Production Code (patient_agent_broker.py)
-```python
-# patient_agent_broker.py - Patient-Agent v6.0 (Production Ready)
+        <!-- 4. Production Code -->
+        <section id="production-code">
+            <h2 class="text-2xl font-bold border-b-2 border-slate-200 pb-2 mb-6">4. Production Code (patient_agent_broker.py)</h2>
+            <div class="relative group">
+                <pre><code class="language-python text-sm"># patient_agent_broker.py - Patient-Agent v6.0 (Production Ready)
 # Legal Status: Patient Representative (45 CFR 164.524) - Not a BA
 from fastapi import FastAPI, HTTPException, Body
 from pydantic import BaseModel, Field, validator
@@ -119,6 +247,7 @@ class ConsentRequest(BaseModel):
     abstract_categories: list[str]
     duration_days: int = Field(..., ge=1, le=365)
     patient_public_key_jwk: dict
+    
     @validator('abstract_categories')
     def validate(cls, v):
         if not all(c in {"lab","med","proc","imm","all"} for c in v): raise ValueError("Invalid")
@@ -208,23 +337,26 @@ async def revoke_consent(cid: str, revocation_signature: str = Body(...)):
 @app.get("/health")
 async def health_check():
     await r.ping()
-    return {"status": "healthy"}
-```
+    return {"status": "healthy"}</code></pre>
+            </div>
+        </section>
 
----
-
-### 5. Kubernetes Manifests (Ready to Apply)
-**Namespace**
-```yaml
-apiVersion: v1
+        <!-- 5. Kubernetes Manifests -->
+        <section id="kubernetes-manifests">
+            <h2 class="text-2xl font-bold border-b-2 border-slate-200 pb-2 mb-6">5. Kubernetes Manifests (Ready to Apply)</h2>
+            <div class="space-y-8">
+                
+                <div>
+                    <h3 class="text-lg font-semibold text-slate-800">Namespace</h3>
+                    <pre><code class="language-yaml text-sm">apiVersion: v1
 kind: Namespace
 metadata:
-  name: patient-agent
-```
+  name: patient-agent</code></pre>
+                </div>
 
-**Redis StatefulSet** (HIPAA-eligible, encrypted)
-```yaml
-apiVersion: apps/v1
+                <div>
+                    <h3 class="text-lg font-semibold text-slate-800">Redis StatefulSet <span class="text-sm font-normal text-slate-500">(HIPAA-eligible, encrypted)</span></h3>
+                    <pre><code class="language-yaml text-sm">apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: redis
@@ -279,12 +411,12 @@ spec:
       storageClassName: gp3-encrypted
       resources:
         requests:
-          storage: 10Gi
-```
+          storage: 10Gi</code></pre>
+                </div>
 
-**Broker Deployment**
-```yaml
-apiVersion: apps/v1
+                <div>
+                    <h3 class="text-lg font-semibold text-slate-800">Broker Deployment</h3>
+                    <pre><code class="language-yaml text-sm">apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: consent-broker
@@ -335,12 +467,12 @@ spec:
         securityContext:
           runAsNonRoot: true
           runAsUser: 1000
-          readOnlyRootFilesystem: true
-```
+          readOnlyRootFilesystem: true</code></pre>
+                </div>
 
-**Ingress with mTLS**
-```yaml
-apiVersion: networking.k8s.io/v1
+                <div>
+                    <h3 class="text-lg font-semibold text-slate-800">Ingress with mTLS</h3>
+                    <pre><code class="language-yaml text-sm">apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: broker-ingress
@@ -368,15 +500,73 @@ spec:
           service:
             name: consent-broker
             port:
-              number: 8000
-```
+              number: 8000</code></pre>
+                </div>
+            </div>
+        </section>
 
----
+        <!-- 6. Deployment & Legal Notes -->
+        <section id="deployment-legal-notes">
+            <h2 class="text-2xl font-bold border-b-2 border-slate-200 pb-2 mb-6">6. Deployment & Legal Notes</h2>
+            
+            <div class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden mb-8">
+                <table class="text-sm">
+                    <tbody>
+                        <tr>
+                            <th class="w-1/4">Infrastructure</th>
+                            <td>Use HIPAA-eligible Redis (AWS ElastiCache with BAA) + secrets from Vault/KMS.</td>
+                        </tr>
+                        <tr>
+                            <th>mTLS</th>
+                            <td>Enforced at ingress for portals.</td>
+                        </tr>
+                        <tr>
+                            <th>Not a BA</th>
+                            <td>Patient is principal; broker validates signatures only; zero PHI stored.</td>
+                        </tr>
+                        <tr>
+                            <th>Terms of Service</th>
+                            <td>Market as the patient’s technical representative only.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
-### 6. Deployment & Legal Notes
-- **Infrastructure**: Use HIPAA-eligible Redis (AWS ElastiCache with BAA) + secrets from Vault/KMS.  
-- **mTLS**: Enforced at ingress for portals.  
-- **Not a BA**: Patient is principal; broker validates signatures only; zero PHI stored.  
-- **Terms of Service**: Market as the patient’s technical representative only.  
+            <div class="bg-blue-50 border border-blue-200 p-6 rounded-lg text-blue-900">
+                <p class="font-medium text-lg mb-2 flex items-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    Ready to deploy.
+                </p>
+                <p class="text-sm">Create the namespace, secrets, apply the manifests, point a React/Vite frontend to the external IdP + this API, and you have the complete system.</p>
+            </div>
+        </section>
 
-**Ready to deploy.** Create the namespace, secrets, apply the manifests, point a React/Vite frontend to the external IdP + this API, and you have the complete system.
+    </main>
+
+    <!-- Initialize Syntax Highlighting -->
+    <script>
+        document.addEventListener('DOMContentLoaded', (event) => {
+            document.querySelectorAll('pre code').forEach((el) => {
+                hljs.highlightElement(el);
+            });
+        });
+    </script>
+
+    <!-- Initialize Mermaid -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ 
+            startOnLoad: true, 
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#e2e8f0',
+                primaryTextColor: '#0f172a',
+                primaryBorderColor: '#cbd5e1',
+                lineColor: '#64748b',
+                secondaryColor: '#f8fafc',
+                tertiaryColor: '#fff'
+            }
+        });
+    </script>
+</body>
+</html>
